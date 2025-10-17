@@ -1,17 +1,22 @@
 <!DOCTYPE html>
 <html lang="uk">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Express Docker App</title>
   <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/main.js"></script>
 </head>
+
 <body>
   <div class="container">
     <h1>Вітаємо в Express Docker App!</h1>
     <div class="info">
       <p><strong>Статус:</strong> <span class="status">Працює</span></p>
-      <p><strong>Порт:</strong> <%= port %></p>
+      <p><strong>Порт:</strong>
+        <%= port %>
+      </p>
       <p><strong>MongoDB:</strong> Підключено</p>
     </div>
     <div class="info">
@@ -22,6 +27,21 @@
         <li>POST /api/messages - Створити нове повідомлення</li>
       </ul>
     </div>
+    <div class="info">
+      <h3>Завдання з MongoDB (studentDB):</h3>
+      <ul>
+        <li>POST <a href="#" onclick="initAssignments(); return false;">/api/assignments/init</a> - Створити 5 студентів
+        </li>
+        <li><a href="/api/assignments">/api/assignments</a> - Всі студенти</li>
+        <li><a href="/api/assignments/high-scores">/api/assignments/high-scores</a> - Студенти з балом > 80</li>
+        <li>PUT <a href="#" onclick="boostScore(); return false;">/api/assignments/boost-score</a> - Збільшити бал на 5
+          (score < 85)</li>
+        <li>DELETE <a href="#" onclick="deleteLowest(); return false;">/api/assignments/lowest</a> - Видалити з
+          найнижчим балом</li>
+        <li><a href="/api/assignments/names-scores">/api/assignments/names-scores</a> - Проекція: ім'я та бал</li>
+      </ul>
+    </div>
   </div>
 </body>
+
 </html>

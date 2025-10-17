@@ -29,6 +29,14 @@ const MessageSchema = new mongoose.Schema({
 
 const Message = mongoose.model("Message", MessageSchema);
 
+const AssignmentSchema = new mongoose.Schema({
+  name: String,
+  subject: String,
+  score: Number,
+});
+
+const Assignment = mongoose.model("Assignment", AssignmentSchema);
+
 app.get("/", (req, res) => {
   res.render("index", { port: PORT });
 });
@@ -74,6 +82,129 @@ app.post("/api/messages", async (req, res) => {
     res.status(201).json({
       success: true,
       message,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.post("/api/assignments/init", async (req, res) => {
+  try {
+    await Assignment.deleteMany({});
+    const students = [
+      { name: "Іван Петренко", subject: "Математика", score: 85 },
+      { name: "Марія Коваленко", subject: "Фізика", score: 92 },
+      { name: "Олег Шевченко", subject: "Хімія", score: 78 },
+      { name: "Анна Мельник", subject: "Біологія", score: 88 },
+      { name: "Петро Сидоренко", subject: "Інформатика", score: 95 },
+    ];
+    const result = await Assignment.insertMany(students);
+    res.json({
+      success: true,
+      message: "5 документів додано до колекції assignments",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.get("/api/assignments/high-scores", async (req, res) => {
+  try {
+    const highScorers = await Assignment.find({ score: { $gt: 80 } });
+    res.json({
+      success: true,
+      message: "Студенти з балом більше 80",
+      count: highScorers.length,
+      data: highScorers,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.put("/api/assignments/boost-score", async (req, res) => {
+  try {
+    const result = await Assignment.findOneAndUpdate(
+      { score: { $lt: 85 } },
+      { $inc: { score: 5 } },
+      { new: true }
+    );
+    if (!result) {
+      return res.json({
+        success: false,
+        message: "Не знайдено студентів з балом менше 85",
+      });
+    }
+    res.json({
+      success: true,
+      message: "Бал збільшено на 5",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.delete("/api/assignments/lowest", async (req, res) => {
+  try {
+    const lowest = await Assignment.findOne().sort({ score: 1 });
+    if (!lowest) {
+      return res.json({
+        success: false,
+        message: "Колекція порожня",
+      });
+    }
+    await Assignment.findByIdAndDelete(lowest._id);
+    res.json({
+      success: true,
+      message: "Видалено студента з найнижчим балом",
+      data: lowest,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.get("/api/assignments/names-scores", async (req, res) => {
+  try {
+    const students = await Assignment.find({}, { name: 1, score: 1, _id: 0 });
+    res.json({
+      success: true,
+      message: "Проекція: тільки ім'я та бал",
+      count: students.length,
+      data: students,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+app.get("/api/assignments", async (req, res) => {
+  try {
+    const assignments = await Assignment.find();
+    res.json({
+      success: true,
+      count: assignments.length,
+      data: assignments,
     });
   } catch (error) {
     res.status(500).json({
